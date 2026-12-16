@@ -1,9 +1,7 @@
-import { chapters } from '../src/content/chapters/manifest';
 import type { CouncilResult,Run,StoryState } from '../src/engine/types';
 import type { SaveV1 } from '../src/state/types';
 import { finishSix } from './chapter6Helpers';
 import { r2Action,startR2,finishR2,r2At,type R2Path } from './r2Helpers';
-export const seventhCode=chapters.find(c=>c.id===7)!.code!;
 export type SeventhPath={guide:'angel'|'devil'|'none';thought:'curious'|'playful'|'steady';distance:'arm'|'near'|'space';gesture?:StoryState['c7Moment'];ending:NonNullable<StoryState['c7Ending']>;result:CouncilResult;bonus:boolean;note?:string};
 export const defaultSeventh:SeventhPath={guide:'angel',thought:'curious',distance:'arm',ending:'open',result:{kind:'between-lines',outcome:'completed',answers:['question','invite','direct']},bonus:true,note:'Мой личный вопрос седьмого вечера'};
 function path(p:SeventhPath):R2Path{return {choices:{'c7.r3.aside.reply':'ignore','c7.r3.gesture':p.gesture??(p.distance==='arm'?'collar':p.distance==='near'?'near':'space'),'c7.r3.flustered':'kind','c7.r3.ending':p.ending},note:p.note,results:{'between-lines':p.result}};}

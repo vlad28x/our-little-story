@@ -5,7 +5,6 @@ import {courtyardAt,courtyardCommand,finishCourtyard,type CourtyardPath} from '.
 import {finishSupper} from './supperHelpers';
 import {chapter9} from '../src/content/chapters/ch09';
 import {parseSave} from '../src/persistence/validateSave';
-import {chapters} from '../src/content/chapters/manifest';
 import {finishGallery} from './gallery7Helpers';
 import type {SaveV1} from '../src/state/types';
 const key='five-meetings:/:save';
@@ -42,15 +41,16 @@ test('three rain routes and skipped bet finish independently with one card and n
  expect(errors).toEqual([]);
 });
 
-test('existing code opens nine only after eight, map returns to season two, and trial does not replace canon',async({page})=>{
+test('nine opens without a code after eight, map returns to season two, and trial does not replace canon',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await openOffline(page,finishGallery(),'/chapters');
- await page.getByText('Есть код от Влада?',{exact:true}).click();await page.getByLabel('Код',{exact:true}).fill(chapters.find(c=>c.id===9)!.code!);await page.getByRole('button',{name:'Открыть встречу',exact:true}).click();
- expect((await read(page)).unlocked).toContain(9);await expect(page.getByText('Код сохранён. Сначала заверши предыдущие встречи или текущую главу.',{exact:false})).toBeVisible();
- await page.goto('about:blank');await openOffline(page,finishSupper(),'/chapters');
- await page.getByText('Есть код от Влада?',{exact:true}).click();await page.getByLabel('Код',{exact:true}).fill(chapters.find(c=>c.id===9)!.code!);await page.getByRole('button',{name:'Открыть встречу',exact:true}).click();
- expect((await read(page)).campaign.active).toBeNull();
- await page.getByRole('button',{name:/Начать встречу 9/}).click();await expect(page.locator('[data-node="c9.courtyard.entry"]')).toBeVisible();
+ const courtyard=page.locator('.chapter-list li').nth(3);
+ await expect(courtyard).toContainText('Сначала заверши встречу 8');
+ await expect(courtyard.getByRole('button',{name:'Ввести код',exact:true})).toHaveCount(0);
+ const old=finishSupper();old.unlocked=[1,2,3,4,5,6,7,8,10];
+ await page.goto('about:blank');await openOffline(page,old,'/chapters',{local:{[key]:JSON.stringify({...old,contentVersion:27})}});
+ await courtyard.getByRole('button',{name:'Начать встречу'}).click();await expect(page.locator('[data-node="c9.courtyard.entry"]')).toBeVisible();
+ const started=await read(page);expect(started.campaign.records).toEqual(old.campaign.records);expect(started.unlocked).toEqual(old.unlocked);
  const done=finishCourtyard(undefined,{rain:'arch',goodbye:'words'});await page.goto('about:blank');await openOffline(page,done,'/result/9');
  await page.getByRole('button',{name:'Посмотреть другой вариант',exact:true}).click();await expect(page.locator('[data-node="c9.courtyard.entry"]')).toBeVisible();expect((await read(page)).campaign).toEqual(done.campaign);
  await page.goto('about:blank');await openOffline(page,done,'/album');await page.getByRole('button',{name:'С крышей разберёмся',exact:false}).click();await expect(page.getByRole('heading',{name:'С крышей разберёмся',exact:true})).toBeVisible();await expect(page.getByText('Следующая встреча за настолкой ещё готовится.',{exact:true})).toHaveCount(0);

@@ -1,6 +1,5 @@
 import {finishSupper} from './supperHelpers';
 import {chapter9} from '../src/content/chapters/ch09';
-import {chapters} from '../src/content/chapters/manifest';
 import {reduceSave} from '../src/state/reducer';
 import type {Command,NodeId,Run} from '../src/engine/types';
 import type {SaveV1} from '../src/state/types';
@@ -14,8 +13,7 @@ export function courtyardCommand(run:Run,path:Partial<CourtyardPath>={}):Command
  return {kind:'choose',expectedTurn:run.turn,choiceId:choices[n.id]};
 }
 export function startCourtyard(base=finishSupper(),trial=false){
- let s=base;if(!trial)s=reduceSave(s,{type:'unlock',code:chapters.find(c=>c.id===9)!.code!});
- s=reduceSave(s,{type:trial?'trial':'start',chapter:9,attemptId:trial?'courtyard-trial':'courtyard-main'});
+ const s=reduceSave(base,{type:trial?'trial':'start',chapter:9,attemptId:trial?'courtyard-trial':'courtyard-main'});
  if(!(trial?s.trial?.run:s.campaign.active))throw Error('Courtyard failed to start');return s;
 }
 export function courtyardAt(id:NodeId,path:Partial<CourtyardPath>={},base?:SaveV1){

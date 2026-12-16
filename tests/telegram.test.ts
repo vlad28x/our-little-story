@@ -1,4 +1,5 @@
 import { CONTENT_VERSION } from '../src/content/version';
+import { createHash } from 'node:crypto';
 import { describe,expect,it,vi } from 'vitest';
 import { preserveLocalPrivateData } from '../src/persistence/notes';
 import { validateSave as parseSave } from '../src/persistence/validateSave';
@@ -20,6 +21,22 @@ class FakeCloud implements CloudAPI {
 }
 const HEAD='five_meetings_v1_head';
 describe('Telegram cloud snapshots',()=>{
+  it('migrates a finished content27 story in Telegram without changing its progress',async()=>{
+    const save=finishArc(10);
+    save.unlocked=[1,2,3,4,5,6,7,8,9,10];
+    save.continuation='walk';save.continuation10='movie';
+    const api=new FakeCloud();
+    const raw=JSON.stringify({...save,contentVersion:27});
+    const chunks=splitCloudText(raw);
+    chunks.forEach((value,i)=>api.data.set(`five_meetings_v1_a_${i}`,value));
+    api.data.set(HEAD,JSON.stringify({version:1,current:{slot:'a',count:chunks.length,length:raw.length,hash:createHash('sha256').update(raw).digest('hex')},previous:null}));
+    const cloud=new TelegramCloud(api);
+    const snapshot=await cloud.read();
+    expect(snapshot.save).toEqual(save);
+    expect(snapshot.needsRewrite).toBe(true);
+    await cloud.write(snapshot.save!,snapshot.head);
+    expect(await cloud.read()).toMatchObject({save,needsRewrite:false});
+  });
   it('resets old cloud progress once while preserving settings and code rights',async()=>{
     const old=finishArc(10);old.settings.sound=true;old.unlocked=[1,2,3,4,5,6,7,8,9,10];
     const api=new FakeCloud();for(const [key,value]of Object.entries(legacyCloudData({...old,contentVersion:23} as unknown as SaveV1)))api.data.set(key,value);

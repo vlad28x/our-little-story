@@ -8,7 +8,7 @@ import { validateSave as parseSave } from '../src/persistence/validateSave';
 import { initialState } from '../src/state/initialState';
 import { reduceSave } from '../src/state/reducer';
 import { completeTwo } from './chapter3Helpers';
-import { skyCommand as command4,defaultSky as defaultFourth,finishSky as finishFour,skyCode as fourthCode,startSky as startFour } from './sky3Helpers';
+import { skyCommand as command4,defaultSky as defaultFourth,finishSky as finishFour,startSky as startFour } from './sky3Helpers';
 it('has a complete fourth-chapter graph and explicit scene resources',()=>expect(validateContent(chapter4)).toEqual([]));
 it('covers every distance, star result and wish before the game',()=>{
   let count=0;const endings=new Set();
@@ -20,15 +20,15 @@ it('covers every distance, star result and wish before the game',()=>{
     }
   }expect(count).toBe(16);expect([...endings].sort()).toEqual(['c4.adventure','c4.calm']);
 },20000);
-it('waits for the fourth code and all three previous endings; old public code does not work',()=>{
-  const empty=initialState(),early=reduceSave(empty,{type:'unlock',code:fourthCode});expect(early.unlocked).toContain(3);expect(reduceSave(early,{type:'start',chapter:3})).toBe(early);
-  const base=completeTwo();expect(reduceSave(base,{type:'start',chapter:3})).toBe(base);expect(reduceSave(base,{type:'unlock',code:'ZVEZDY'})).toBe(base);
+it('waits for the first two endings and starts stargazing without a code',()=>{
+  const empty=initialState();expect(reduceSave(empty,{type:'start',chapter:3})).toBe(empty);
+  const base=completeTwo();expect(reduceSave(base,{type:'start',chapter:3}).campaign.active?.chapter).toBe(3);
 });
 it('preserves canon and preset captions across trial; rewrites affect only the selected suffix',()=>{
   const main=finishFour(undefined,{...defaultFourth,result:{kind:'constellation',outcome:'teapot',usedPreset:true}});const replay=finishFour(main,defaultFourth,true,true);expect(replay.campaign).toEqual(main.campaign);
   expect(cardFromStory(replay.campaign.records[3]!.story,3,replay.campaign.records[3]!.results).usedPreset).toBe(true);expect(replay.collection.cards.find(c=>c.id==='c4.calm')?.usedPreset).toBe(false);
   const fourth=reduceSave(main,{type:'rewrite',chapter:3});expect(fourth.campaign.completed).toEqual([1,2]);expect(fourth.campaign.active?.story.bond).toBeUndefined();expect(fourth.campaign.records[2]).toEqual(main.campaign.records[2]);
-  const third=reduceSave(main,{type:'rewrite',chapter:3});expect(third.campaign.records[3]).toBeUndefined();expect(third.collection).toEqual(main.collection);expect(third.unlocked).toContain(3);
+  const third=reduceSave(main,{type:'rewrite',chapter:3});expect(third.campaign.records[3]).toBeUndefined();expect(third.collection).toEqual(main.collection);expect(third.unlocked).toEqual(main.unlocked);
 });
 it('rejects forged star presets, wrong games, stale commands and inconsistent inherited stories',()=>{
   let s=startFour();for(let i=0;i<180&&s.campaign.active?.nodeId!=='c3.stars';i++)s=reduceSave(s,{type:'command',target:'campaign',command:command4(s.campaign.active!)});

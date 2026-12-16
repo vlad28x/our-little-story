@@ -1,5 +1,4 @@
 import { test,expect } from '@playwright/test';
-import { chapters } from '../src/content/chapters/manifest';
 import { reduceSave } from '../src/state/reducer';
 import { completeSave } from './helpers';
 
@@ -7,8 +6,7 @@ const key=`five-meetings:${process.env.VITE_BASE_PATH||'/'}:save`;
 
 test('new rain artwork leads to a playable umbrella and the same saved outcome on a narrow phone',async({page})=>{
   const base=completeSave();
-  const unlocked=reduceSave(base,{type:'unlock',code:chapters.find(chapter=>chapter.id===2)!.code!});
-  const save=reduceSave(unlocked,{type:'start',chapter:2});
+  const save=reduceSave(base,{type:'start',chapter:2});
   await page.setViewportSize({width:320,height:650});
   await page.addInitScript(({key,save})=>{
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));

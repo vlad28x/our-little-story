@@ -3,6 +3,7 @@ import {travellerFields,replayTravellers,completedCourtyard} from './travellers'
 import {replayPhotoSix,replayGallery,replaySupper,replayCourtyard,completedWalk,completedGallery,completedSupper,photoFields,galleryFields,supperFields,courtyardFields} from './photoSix';
 import { replayFirstSeason } from './replayFirstSeason';
 import { getChapter } from '../content/chapters';
+import { needsChapterCode } from '../content/chapters/manifest';
 import { CONTENT_VERSION } from '../content/version';
 import { kitchenOutcome } from '../minigames/kitchenModel';
 import { cards,cardFromStory } from '../content/cards';
@@ -122,7 +123,7 @@ export function validateSave(raw:string):SaveV1{
   const maxChapter=10,chapterIds=Array.from({length:maxChapter},(_,i)=>i+1) as ChapterId[];
   integer(s.revision);if(typeof s.updatedAt!=='string'||s.updatedAt.length>40||!Number.isFinite(Date.parse(s.updatedAt)))fail();
   const settings=obj(s.settings);keys(settings,['sound','volume','textMode','motion']);one(settings.sound,[true,false]);one(settings.textMode,['instant','type']);one(settings.motion,['system','reduced','full']);if(typeof settings.volume!=='number'||!Number.isFinite(settings.volume)||settings.volume<0||settings.volume>1)fail();
-  const unlocked=arr(s.unlocked,10);unlocked.forEach(n=>one(n,[1,2,3,4,5,6,7,8,9,10]));if(!unlocked.includes(1)||new Set(unlocked).size!==unlocked.length)fail();
+  const unlocked=arr(s.unlocked,10) as ChapterId[];unlocked.forEach(n=>one(n,chapterIds));if(!unlocked.includes(1)||new Set(unlocked).size!==unlocked.length)fail();
   const c=obj(s.campaign);keys(c,['completed','startStates','records','active']);const done=arr(c.completed,maxChapter);done.forEach((id,i)=>{if(id!==i+1)fail();});
   const allowed=chapterIds.map(String);const starts=obj(c.startStates),records=obj(c.records);keys(starts,allowed);keys(records,allowed);
   if(starts['1']!==undefined&&Object.keys(story(starts['1'],1)).length)fail();
@@ -135,7 +136,7 @@ export function validateSave(raw:string):SaveV1{
     }else if(records[id]!==undefined)fail();
   }
   for(const id of chapterIds.filter(id=>id>1))if(starts[id]!==undefined){const prev=(id-1) as ChapterId;if(!done.includes(prev))fail();const prior=episodeStart(id,story(obj(records[prev]).story,prev,true),obj(records[prev]).results as Run['results']);const start=story(starts[id],id===7?7:prev);requireFields(start,requiredStoryFields(prev));if(!sameStory(start,prior))fail();}
-  if(c.active!==null){const run=validateRun(c.active,maxChapter);if(run.chapter!==done.length+1||!starts[run.chapter]||!unlocked.includes(run.chapter))fail();if(run.chapter>1)keepPrefix(run.story,story(starts[run.chapter],run.chapter===7?7:(run.chapter-1) as ChapterId),(run.chapter-1) as ChapterId);}
+  if(c.active!==null){const run=validateRun(c.active,maxChapter);if(run.chapter!==done.length+1||!starts[run.chapter]||needsChapterCode(run.chapter,unlocked))fail();if(run.chapter>1)keepPrefix(run.story,story(starts[run.chapter],run.chapter===7?7:(run.chapter-1) as ChapterId),(run.chapter-1) as ChapterId);}
   if(s.trial!==null){const t=obj(s.trial);keys(t,['chapter','run']);one(t.chapter,chapterIds);const run=validateRun(t.run,maxChapter);if(t.chapter!==run.chapter||!starts[run.chapter]||run.chapter>=6&&(!done.includes(run.chapter)||run.attemptId===obj(records[run.chapter]).attemptId))fail();if(run.chapter>1)keepPrefix(run.story,story(starts[run.chapter],run.chapter===7?7:(run.chapter-1) as ChapterId),(run.chapter-1) as ChapterId);}
   const collection=obj(s.collection);keys(collection,['cards','achievements',...(maxChapter>=6?['memories','secrets']:[])]);const cs=arr(collection.cards,35),ids:string[]=[];
   for(const item of cs){const card=obj(item);keys(card,['c5Edition','id','chapter','endingId','variant','captionId',...(maxChapter>=3?['teamName']:[]),...(maxChapter>=4?['usedPreset']:[]),...(maxChapter>=8?['venue']:[])]);if(typeof card.id!=='string'||!Object.hasOwn(cards,card.id))fail();if(card.c5Edition!==undefined&&(card.c5Edition!==3||card.id!=='c5.story'))fail();const meta=cards[card.id as keyof typeof cards];if(meta.chapter===6&&!['c6.photo.friends','c6.photo.romance','c6.photo.walk'].includes(String(card.id)))fail();if(meta.chapter===7&&card.id!=='c7.gallery')fail();if(meta.chapter===8&&(card.id!=='c8.supper'||card.venue!=='home'))fail();if(meta.chapter===9&&(card.id!=='c9.courtyard'||card.venue!=='courtyard'))fail();if(card.endingId!==card.id||card.chapter!==meta.chapter||meta.chapter>maxChapter)fail();if(meta.chapter===10&&(card.id!=='c10.travellers'||card.venue!==(card.variant==='cafe'?'cafe':'home')))fail();one(card.variant,card.id==='c10.travellers'?['cafe','lateLeave','morning']:meta.chapter===1?['tidy','detour','skipped']:meta.chapter===2?['patched','borrowed','skipped']:meta.chapter===4?['feast','snack','chaos','skipped']:meta.chapter===3?['cat','controllers','teapot']:card.id==='c10.overnight'?['morning']:card.id==='c6.photo.friends'?['walk','goodbye']:['c6.photo.romance','c6.photo.walk'].includes(String(card.id))?['upper','water']:card.id==='c7.gallery'?['together','apart']:card.id==='c8.supper'?['fold','open']:card.id==='c9.courtyard'?['canopy','arch','leave']:meta.chapter>=6?['evening']:['adventure','calm']);if(card.captionId!==`${card.id}.${card.variant}`)fail();if(meta.chapter===4)one(card.teamName,storyEnums.teamName);else if(card.teamName!==undefined)fail();if(meta.chapter===3){one(card.usedPreset,[true,false]);if(card.usedPreset&&card.variant!=='teapot')fail();}else if(card.usedPreset!==undefined)fail();if(meta.chapter>=8)one(card.venue,meta.chapter===8?['home','cafe']:meta.chapter===9?['home','courtyard']:['home','cafe']);else if(card.venue!==undefined)fail();if((card.id==='c10.private'||card.id==='c10.overnight')&&card.venue!=='home')fail();ids.push(card.id);}
@@ -243,6 +244,7 @@ export function parseSave(raw:string):SaveV1{
  try{
   if(header.contentVersion===24)return resetSecondSeasonFrom24(header)??fresh;
   if(header.contentVersion===25||header.contentVersion===26)return resetFromEight(header)??fresh;
-  try{return validateSave(raw);}catch{return resetFromEight(header)??fresh;}
+  const currentRaw=header.contentVersion===27?JSON.stringify({...header,contentVersion:CONTENT_VERSION}):raw;
+  try{return validateSave(currentRaw);}catch{return resetFromEight(header)??fresh;}
  }catch{return fresh;}
 }

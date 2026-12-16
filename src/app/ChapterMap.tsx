@@ -6,7 +6,7 @@ import { DeveloperPanel } from './DeveloperPanel';
 import { chapterAction } from '../state/chapterAccess';
 import type { ChapterId } from '../engine/types';
 import { assetUrl } from '../content/assetManifest';
-import { chapters } from '../content/chapters/manifest';
+import { chapters, needsChapterCode } from '../content/chapters/manifest';
 import { ConstellationArt } from '../ui/ConstellationArt';
 import type { IllustrationKind } from '../content/illustrations';
 import { Illustration } from '../ui/Illustration';
@@ -66,7 +66,7 @@ export function ChapterMap({codeEntry, setCodeEntry, season, setSeason, seasonOp
         ? 'Сначала пройди новую прогулку «Пока светло».'
         : `Сначала заверши встречу ${id - 1}`}</span>
       {action === 'walk' && <button className="text-button" onClick={() => go('/result/6')}>К новой прогулке</button>}
-      {!save.unlocked.includes(id) && enterCode}
+      {needsChapterCode(id, save.unlocked) && enterCode}
     </>;
     if (action === 'code') return <>
       <span className="locked-caption">Ждёт своего маленького приглашения</span>

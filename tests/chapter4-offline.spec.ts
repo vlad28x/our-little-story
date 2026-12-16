@@ -4,7 +4,7 @@ import { expectSimpleResult } from './resultActions';
 import { openOffline } from './offlineApp';
 import {completeTwo} from './chapter3Helpers';
 import {completeSave} from './helpers';
-import { skyCode as fourthCode,startSky as startFour,skyCommand as command4,finishSky as finishFour } from './sky3Helpers';
+import { startSky as startFour,skyCommand as command4,finishSky as finishFour } from './sky3Helpers';
 import { reduceSave } from '../src/state/reducer';
 const key='five-meetings:/:save';
 async function until(page:Page,id:string){for(let i=0;i<150;i++){if(await page.locator(`[data-node="${id}"]`).count())return;if(await page.locator('[data-node="c3.trust"]').count())await page.locator('.choices button').first().click();else await page.getByRole('button',{name:'Дальше',exact:false}).click();}throw Error('Not reached '+id);}
@@ -21,10 +21,9 @@ async function finishGoodbye(page:Page){
 async function wishAndEnd(page:Page,wish:'calm'|'adventure'='calm'){
   await until(page,'c3.wish');await page.getByRole('button',{name:wish==='calm'?'Больше спокойных вечеров':'Больше маленьких приключений'}).click();await until(page,'c3.goodbye');await page.getByRole('button',{name:'Давай сегодня без объятий. До встречи',exact:false}).click();await finishGoodbye(page);
 }
-test('author code, inherited callbacks, custom sky, friendship, result and trial work without any network',async({page})=>{
+test('stargazing without a code, inherited callbacks, custom sky, friendship, result and trial work offline',async({page})=>{
   const base=completeTwo(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await openOffline(page,base);await expect(page.getByLabel('Код',{exact:true})).toBeVisible();await page.getByLabel('Код',{exact:true}).fill('ZVEZDY');await page.getByRole('button',{name:'Открыть встречу',exact:true}).click();await expect(page.getByRole('status')).toContainText('Код не подошёл');
-  await page.getByLabel('Код',{exact:true}).fill(fourthCode.toLowerCase());await page.getByRole('button',{name:'Открыть встречу',exact:true}).click();await page.locator('.chapter-list li').nth(2).getByRole('button',{name:'Начать встречу'}).click();await expect(page.locator('[data-node="c3.walk"]')).toBeVisible();
+  await openOffline(page,base);await page.locator('.chapter-list li').nth(2).getByRole('button',{name:'Начать встречу'}).click();await expect(page.locator('[data-node="c3.walk"]')).toBeVisible();
   await until(page,'c3.distance');await page.getByRole('button',{name:'Мне удобнее с этого края'}).click();await expect(page.locator('[data-node="c3.distance.space"]')).toBeVisible();await page.screenshot({path:'test-results/screenshots/CHAPTER_03_RIVER_PREVIEW.png',fullPage:true,animations:'disabled'});
   await until(page,'c3.stars');await page.getByRole('button',{name:'Геймпад',exact:true}).click();for(const id of [1,2,3])await page.getByRole('button',{name:`Звезда ${id}`,exact:true}).click();await page.getByRole('button',{name:'Отменить последнюю звезду'}).click();await expect(page.getByText('2 / 12',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Оставить наше созвездие',exact:false})).toBeDisabled();for(let id=3;id<=12;id++)await page.getByRole('button',{name:`Звезда ${id}`,exact:true}).click();await page.screenshot({path:'test-results/screenshots/CHAPTER_03_STARS_PREVIEW.png',fullPage:true,animations:'disabled'});await page.getByRole('button',{name:'Оставить наше созвездие',exact:false}).click();
@@ -39,8 +38,8 @@ test('320px layout, keyboard, preset, undecided bond and reconstruction from sav
   await openOffline(page,s,'/play/3');await page.getByRole('button',{name:'Кот',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByRole('button',{name:'Звезда 1',exact:true})).toBeFocused();await page.keyboard.press('Enter');await page.keyboard.press('Enter');await expect(page.getByText('2 / 17',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const raw=await page.evaluate(k=>localStorage.getItem(k)!,key),reopened=await context.newPage();await reopened.setViewportSize({width:320,height:568});await openOffline(reopened,JSON.parse(raw),'/play/3');await expect(reopened.getByRole('heading',{name:'Какое созвездие нарисуем?',exact:true})).toBeVisible();await reopened.getByRole('button',{name:'Кот',exact:true}).click();await expect(reopened.getByText('0 / 17',{exact:true})).toBeVisible();await reopened.getByRole('button',{name:'Выбрать готовый чайник'}).click();await wishAndEnd(reopened);const saved=await reopened.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);expect(saved.campaign.records[3].results.constellation.usedPreset).toBe(true);expect(saved.collection.achievements).not.toContain('own-sky');
 });
-test('a direct fourth-chapter link cannot bypass the code or third-chapter completion',async({page,context})=>{
-  await openOffline(page,completeTwo(),'/play/3');await expect(page.getByRole('heading',{name:'Эта встреча ждёт на карте глав'})).toBeVisible();const early=reduceSave(completeSave(),{type:'unlock',code:fourthCode}),second=await context.newPage();await openOffline(second,early,'/play/3');await expect(second.getByRole('heading',{name:'Эта встреча ждёт на карте глав'})).toBeVisible();
+test('a direct third-chapter link cannot bypass second-chapter completion',async({page})=>{
+  await openOffline(page,completeSave(),'/play/3');await expect(page.getByRole('heading',{name:'Эта встреча ждёт на карте глав'})).toBeVisible();
 });
 
 test('all goodbye options work after friendship and choosing space, survive reload and keep trial isolated',async({context})=>{

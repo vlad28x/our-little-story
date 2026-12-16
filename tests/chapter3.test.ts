@@ -37,7 +37,7 @@ it('gates gaming fourth chapter by its own code and both previous endings',()=>{
 it('keeps canon through trial; rewriting three preserves two, rewriting two clears three but retains rights and album',()=>{
   const main=finishThree();const replay=finishThree(main,{...defaultThird,reaction:'absurd',result:{kind:'kitchen',outcome:'skipped',served:0,mode:'timed'}},true,true);expect(replay.campaign).toEqual(main.campaign);expect(replay.lastResult?.source).toBe('trial');
   const third=reduceSave(main,{type:'rewrite',chapter:4});expect(third.campaign.completed).toEqual([1,2,3]);expect(third.campaign.records[2]).toEqual(main.campaign.records[2]);expect(third.campaign.active?.story.controllerReaction).toBeUndefined();
-  const second=reduceSave(main,{type:'rewrite',chapter:2});expect(second.campaign.completed).toEqual([1]);expect(second.campaign.records[3]).toBeUndefined();expect(second.collection).toEqual(main.collection);expect(second.unlocked).toContain(3);
+  const second=reduceSave(main,{type:'rewrite',chapter:2});expect(second.campaign.completed).toEqual([1]);expect(second.campaign.records[3]).toBeUndefined();expect(second.collection).toEqual(main.collection);expect(second.unlocked).toContain(4);
 });
 it('rejects forged kitchen totals/outcomes and stale turns, and validates inherited state and game records',()=>{
   let s=reduceSave(reduceSave(finishSky(),{type:'unlock',code:thirdCode}),{type:'start',chapter:4});for(let i=0;i<180&&s.campaign.active?.nodeId!=='c4.kitchen';i++){s=reduceSave(s,{type:'command',target:'campaign',command:command3(s.campaign.active!)});}

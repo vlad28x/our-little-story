@@ -5,7 +5,6 @@ import {reduceSave} from '../src/state/reducer';
 import type {SaveV1} from '../src/state/types';
 export type FourthPath=SkyPath;
 export const defaultFourth=defaultSky;
-export const fourthCode='NEBO-4L8N';
 export const command4=skyCommand;
 export const startFour=startSky;
 export function finishFour(base?:SaveV1,p=defaultSky,trial=false,check=false):SaveV1{

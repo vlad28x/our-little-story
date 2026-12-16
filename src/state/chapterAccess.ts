@@ -1,5 +1,5 @@
 import { getChapter } from '../content/chapters';
-import { chapters } from '../content/chapters/manifest';
+import { chapters, needsChapterCode } from '../content/chapters/manifest';
 import type { ChapterId } from '../engine/types';
 import { completedGallery, completedSupper, completedWalk } from '../persistence/photoSix';
 import { completedCourtyard } from '../persistence/travellers';
@@ -13,7 +13,7 @@ function chapterRequirement(save: SaveV1, id: ChapterId) {
   if ((id === 8 && !completedGallery(previous)) ||
       (id === 9 && !completedSupper(previous)) ||
       (id === 10 && !completedCourtyard(previous))) return 'previous';
-  if (!save.unlocked.includes(id)) return 'code';
+  if (needsChapterCode(id, save.unlocked)) return 'code';
   return null;
 }
 

@@ -8,6 +8,7 @@ import { defaultPath,commandFor,completeSave } from './helpers';
 import { finishFive } from './chapter5Helpers';
 import { startPhotoSix } from './photo6Helpers';
 import { finishTravellers } from './travellers10Helpers';
+import { startSupper } from './supperHelpers';
 class MemoryStorage implements StorageLike {
  data=new Map<string,string>();
  getItem(key:string){return this.data.get(key)??null;}
@@ -16,6 +17,26 @@ class MemoryStorage implements StorageLike {
 }
 const key='test:save';
 describe('current content save and restore',()=>{
+ it('migrates content27 without resetting progress, results or entered codes',()=>{
+  const finished=finishTravellers();
+  finished.unlocked=[1,2,3,4,5,6,7,8,9,10];
+  finished.continuation='walk';finished.continuation10='movie';
+  const midChapter=startSupper();
+  midChapter.unlocked=[...finished.unlocked];
+  const run=midChapter.campaign.active!;
+  const withTrial=reduceSave(midChapter,{type:'trial',chapter:7,attemptId:'legacy-gallery-trial'});
+  const active=reduceSave(withTrial,{type:'command',target:'campaign',command:{kind:'advance',expectedTurn:run.turn}});
+  expect(active.campaign.active?.lineIndex).toBe(1);
+  expect(active.trial?.chapter).toBe(7);
+
+  for(const save of [finished,active]){
+   const raw=JSON.stringify({...save,contentVersion:27});
+   const storage=new MemoryStorage();storage.setItem(key,raw);
+   expect(load(storage,key).save).toEqual(save);
+   expect(storage.getItem(key)).toBe(raw);
+   expect(parseSave(JSON.stringify(parseSave(raw)))).toEqual(save);
+  }
+ });
  it.each(Array.from({length:23},(_,i)=>i+1))('restarts content%s once, keeping settings and code entitlements',contentVersion=>{
   const old=finishFive();old.settings={sound:true,volume:.6,textMode:'type',motion:'reduced'};old.unlocked=[1,2,3,4,5,6,7,8,9,10];old.continuation='cafe';
   const raw=JSON.stringify({...old,contentVersion}),next=parseSave(raw);

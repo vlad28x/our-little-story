@@ -94,12 +94,12 @@ export function reduceSave(current:SaveV1,action:Action):SaveV1 {
       else {
         const prior:StoryState={approach:action.story.approach??'help',searchResult:action.story.searchResult??'skipped',catNoticed:action.story.catNoticed??false,pace:action.story.pace??'quiet',plan:action.story.plan??'tea'};
         const card=cardFromStory(prior);s.collection.cards=[...s.collection.cards.filter(c=>c.id!==card.id),card];if(prior.catNoticed)s.collection.achievements=[...new Set([...s.collection.achievements,'cat-supervisor'])];
-        s.campaign={completed:[1],startStates:{1:{},2:prior},records:{1:{endingId:card.id,cardId:card.id,story:prior,results:{'token-search':{kind:'token-search',outcome:prior.searchResult!,catNoticed:!!prior.catNoticed}}}},active:run};s.unlocked=[...new Set([...s.unlocked,2 as const])];
+        s.campaign={completed:[1],startStates:{1:{},2:prior},records:{1:{endingId:card.id,cardId:card.id,story:prior,results:{'token-search':{kind:'token-search',outcome:prior.searchResult!,catNoticed:!!prior.catNoticed}}}},active:run};
         if(id>=3){
           const prior2:StoryState={...prior,rainRoute:action.story.rainRoute??'shelter',catApproach:action.story.catApproach??'wait',umbrella:action.story.umbrella??'patched',herRecharge:action.story.herRecharge??'cozy',eveningMood:action.story.eveningMood??'quiet'};
           const card2=cardFromStory(prior2,2);s.collection.cards=[...s.collection.cards.filter(c=>c.id!==card2.id),card2];
           if(prior2.umbrella==='patched')s.collection.achievements=[...new Set([...s.collection.achievements,'dry-plan'])];
-          s.campaign.completed.push(2);s.campaign.startStates[3]=prior2;s.campaign.records[2]={endingId:card2.id,cardId:card2.id,story:prior2,results:{'umbrella-patch':{kind:'umbrella-patch',outcome:prior2.umbrella!}}};s.unlocked=[...new Set([...s.unlocked,3 as const])];
+          s.campaign.completed.push(2);s.campaign.startStates[3]=prior2;s.campaign.records[2]={endingId:card2.id,cardId:card2.id,story:prior2,results:{'umbrella-patch':{kind:'umbrella-patch',outcome:prior2.umbrella!}}};
           if(id===3){
             run.story={...prior2,...run.story};
             if(run.story.constellation){run.results.constellation={kind:'constellation',outcome:run.story.constellation,usedPreset:false};run.earned=['own-sky'];}
@@ -113,7 +113,7 @@ export function reduceSave(current:SaveV1,action:Action):SaveV1 {
             if(id===5){
               const prior4:StoryState={...prior3,controllerReaction:action.story.controllerReaction??'help',teamName:action.story.teamName??'calm',kitchenStyle:action.story.kitchenStyle??'planner',kitchenResult:action.story.kitchenResult??'skipped',gameAftercare:action.story.gameAftercare??'team'};
               const served=prior4.kitchenResult==='feast'?9:prior4.kitchenResult==='snack'?4:0,results4={kitchen:{kind:'kitchen' as const,outcome:prior4.kitchenResult!,served,mode:'calm' as const}},card4=cardFromStory(prior4,4,results4);
-              s.collection.cards=[...s.collection.cards.filter(c=>c.id!==card4.id),card4];if(served===9)s.collection.achievements=[...new Set([...s.collection.achievements,'full-table'])];s.campaign.completed.push(4);s.campaign.startStates[5]=prior4;s.campaign.records[4]={endingId:card4.id,cardId:card4.id,story:prior4,results:results4};s.unlocked=[...new Set([...s.unlocked,5 as const])];
+              s.collection.cards=[...s.collection.cards.filter(c=>c.id!==card4.id),card4];if(served===9)s.collection.achievements=[...new Set([...s.collection.achievements,'full-table'])];s.campaign.completed.push(4);s.campaign.startStates[5]=prior4;s.campaign.records[4]={endingId:card4.id,cardId:card4.id,story:prior4,results:results4};
               run.story={...prior4,...run.story};
               if(action.nodeId==='c5.close'||action.nodeId==='c5.letter'||action.nodeId.startsWith('c5.tone.')||action.nodeId.startsWith('c5.ending.')||action.nodeId.startsWith('c5.gaming.'))run.results.memories={kind:'memories',outcome:'viewed'};
             }

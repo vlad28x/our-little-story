@@ -62,9 +62,10 @@ export function r3Action(r:Run,p:R3Path={},target:'campaign'|'trial'='campaign')
  }
  throw Error(`No action at ${node.id}`);
 }
-export function startR3(chapter:EpisodeChapter,base?:SaveV1,trial=false){
+export function startR3(chapter:EpisodeChapter,base?:SaveV1,trial=false):SaveV1{
  const prior=base??(chapter===6?priorR3():finishR3((chapter-1) as EpisodeChapter));
- const unlocked=reduceSave(prior,{type:'unlock',code:chapters.find(c=>c.id===chapter)!.code!});
+ const code=chapters.find(c=>c.id===chapter)?.code;
+ const unlocked=code?reduceSave(prior,{type:'unlock',code}):prior;
  return reduceSave(unlocked,{type:trial?'trial':'start',chapter,attemptId:`r3-${chapter}-${trial?'trial':'campaign'}`});
 }
 export function finishR3(chapter:EpisodeChapter,p:R3Path={},base?:SaveV1,trial=false){

@@ -1,1 +1,1 @@
-export const CONTENT_VERSION = 27;
+export const CONTENT_VERSION = 28;
