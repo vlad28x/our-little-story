@@ -1,0 +1,1431 @@
+@charset "UTF-8";
+
+:root {
+  --kraft-bg: #ebe0cc;
+  --kraft-deep: #dfd0b4;
+  --paper: #faf4e8;
+  --paper-warm: #f4ebd8;
+  --pine: #1e3b2f;
+  --pine-dark: #152b22;
+  --pine-soft: #2a5141;
+  --crimson: #9b2628;
+  --crimson-dark: #741a1c;
+  --brass: #b89151;
+  --brass-dark: #85632f;
+  --ink: #271e1a;
+  --ink-muted: #67584d;
+  --line: #cbbba0;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-hand: 'Caveat', Georgia, cursive;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--kraft-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 0;
+  background: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+}
+
+/* Warm Matte Kraft-Paper Desk Shell */
+.ny-shell {
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  background:
+    radial-gradient(ellipse 95% 45% at 50% 0%, rgba(255, 250, 238, 0.52), transparent 72%),
+    radial-gradient(ellipse 100% 60% at 50% 100%, rgba(154, 128, 92, 0.2), transparent 68%),
+    var(--kraft-bg);
+  padding: max(8px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: clip;
+}
+
+/* Tactile paper grain overlay (matte, zero glow) */
+.ny-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.28;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+/* Gentle matte paper-cut snowfall */
+.ny-snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.ny-snowflake {
+  position: absolute;
+  top: -22px;
+  color: #6a8fa6;
+  animation: ny-snow-fall linear infinite;
+}
+
+.ny-snowdot {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #84a5ba;
+  animation: ny-snow-fall linear infinite;
+}
+
+@keyframes ny-snow-fall {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.55);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.55);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 16px), 105svh, 0) rotate(140deg);
+    opacity: 0;
+  }
+}
+
+/* Vintage Craft Garland Header */
+.ny-garland-header {
+  position: relative;
+  z-index: 3;
+  width: calc(100% + 32px);
+  max-width: 520px;
+  margin: -8px -16px 4px;
+  pointer-events: none;
+}
+
+.ny-garland-header svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.ny-vintage-bulb {
+  animation: ny-bulb-breathe 3.4s ease-in-out infinite;
+}
+
+.ny-vintage-bulb:nth-of-type(2n) {
+  animation-delay: -1.1s;
+  animation-duration: 4.1s;
+}
+
+.ny-vintage-bulb:nth-of-type(3n) {
+  animation-delay: -2.2s;
+  animation-duration: 3.7s;
+}
+
+@keyframes ny-bulb-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Postal Top Rule */
+.ny-topbar {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px 10px;
+  border-top: 1px solid rgba(90, 70, 52, 0.3);
+  border-bottom: 1px solid rgba(90, 70, 52, 0.3);
+  margin-bottom: 14px;
+}
+
+.ny-postal-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.ny-sound-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ink);
+  border: 1px solid rgba(90, 70, 52, 0.42);
+  background: rgba(250, 244, 232, 0.55);
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.ny-sound-stamp:hover {
+  background: var(--paper);
+}
+
+.ny-sound-stamp[aria-pressed='true'] {
+  border-color: var(--crimson);
+  color: var(--crimson);
+}
+
+/* Main Content Column */
+.ny-main {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ny-hero {
+  text-align: center;
+  padding: 0 4px;
+}
+
+.ny-hero h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 8.8vw, 40px);
+  line-height: 1.06;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.4px;
+}
+
+.ny-hero p {
+  margin: 0 auto;
+  max-width: 34ch;
+  font-size: 14.5px;
+  line-height: 1.52;
+  color: var(--ink-muted);
+}
+
+/* Pine Cardboard Parcel Box + Red Baker's Twine */
+.ny-parcel-box {
+  position: relative;
+  border-radius: 6px;
+  padding: 22px 16px 18px;
+  background:
+    linear-gradient(175deg, #244537 0%, #1c372c 55%, #172e24 100%);
+  border: 1px solid #13251d;
+  box-shadow:
+    0 14px 28px rgba(45, 31, 18, 0.24),
+    0 3px 6px rgba(45, 31, 18, 0.16),
+    inset 0 1px 0 rgba(255, 246, 224, 0.12);
+  color: var(--paper);
+  overflow: hidden;
+  transition: transform 0.22s ease;
+}
+
+/* Red & cream twisted baker's twine crossing vertically & horizontally */
+.ny-parcel-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    -45deg,
+    #b63335 0 5px,
+    #f6ebd6 5px 10px
+  );
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ny-parcel-box::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  height: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #b63335 0 5px,
+    #f6ebd6 5px 10px
+  );
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ny-parcel-box > * {
+  position: relative;
+  z-index: 2;
+}
+
+.ny-parcel-box.is-shaking {
+  animation: ny-shake 0.42s ease;
+}
+
+.ny-parcel-box.is-unlocking {
+  box-shadow:
+    0 0 0 2px var(--brass),
+    0 18px 34px rgba(45, 31, 18, 0.3);
+}
+
+@keyframes ny-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.ny-parcel-label-strip {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ny-parcel-tag-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid #cdbba0;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.ny-parcel-tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--crimson);
+}
+
+/* Matte Mechanical Combination Lock */
+.ny-dials {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  padding: 12px 10px 10px;
+  border-radius: 4px;
+  background: #2b211a;
+  border: 1px solid #594430;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.48);
+}
+
+.ny-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ny-dial-roman {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  color: #cab89f;
+}
+
+.ny-dial.is-hinted .ny-dial-roman {
+  color: #f3d7a3;
+}
+
+.ny-dial-step {
+  width: 100%;
+  min-height: 34px;
+  border-radius: 3px;
+  background: #3d3026;
+  border: 1px solid #634e3b;
+  color: #e6d4b8;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.ny-dial-step:hover {
+  background: #4e3d30;
+}
+
+.ny-dial-step:active {
+  transform: scale(0.95);
+}
+
+.ny-dial-window {
+  width: 100%;
+  height: 58px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #dfd2bc 0%, #faf4e8 22%, #fdf9f0 50%, #f1e6d2 80%, #d4c4aa 100%);
+  border: 1.5px solid #9f7c46;
+  box-shadow:
+    inset 0 5px 7px rgba(48, 32, 16, 0.2),
+    inset 0 -5px 7px rgba(48, 32, 16, 0.2);
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+
+.ny-dial-digit {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.ny-dial-seal {
+  min-height: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #a8957e;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ny-dial.is-hinted .ny-dial-seal {
+  color: #f4d6a1;
+  font-weight: 600;
+}
+
+.ny-lock-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Matte Letterpress Crimson Action Button */
+.ny-primary-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 4px;
+  background: var(--crimson);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border: 1px solid #6e1719;
+  box-shadow: 0 3px 0 #5f1416, 0 6px 14px rgba(0, 0, 0, 0.26);
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+}
+
+.ny-primary-btn:hover {
+  background: #ad2d30;
+}
+
+.ny-primary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #5f1416, 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.ny-feedback {
+  min-height: 20px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #f4e2c2;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgba(24, 48, 38, 0.92);
+}
+
+.ny-feedback:empty {
+  background: transparent;
+  padding: 0;
+}
+
+/* Paper Luggage Tags Section */
+.ny-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 6px;
+  border-bottom: 1px dashed rgba(90, 70, 52, 0.36);
+}
+
+.ny-section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ny-progress-stamp {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.ny-tags-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin-top: 14px;
+}
+
+.ny-tag-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  min-height: 132px;
+  padding: 26px 13px 14px;
+  background: var(--paper);
+  border: 1px solid #cbbba0;
+  border-radius: 3px;
+  box-shadow:
+    0 6px 14px rgba(54, 38, 22, 0.13),
+    0 1px 2px rgba(54, 38, 22, 0.12);
+  color: var(--ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Organic paper tilt — breaks sterile AI symmetry */
+.ny-tag-card:nth-child(1) {
+  transform: rotate(-1.3deg);
+}
+.ny-tag-card:nth-child(2) {
+  transform: rotate(1deg);
+}
+.ny-tag-card:nth-child(3) {
+  transform: rotate(0.9deg);
+}
+.ny-tag-card:nth-child(4) {
+  transform: rotate(-1.1deg);
+}
+
+.ny-tag-card:hover {
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow: 0 10px 20px rgba(54, 38, 22, 0.18);
+  z-index: 2;
+}
+
+/* Red baker's twine loop peeking out of eyelet */
+.ny-tag-string {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 2px;
+  height: 17px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(180deg, #a62b2c 0 3px, #f6ebd6 3px 6px);
+  pointer-events: none;
+}
+
+/* Punched kraft eyelet hole */
+.ny-tag-eyelet {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--kraft-deep);
+  border: 2px solid #b5986e;
+  pointer-events: none;
+}
+
+.ny-tag-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ny-tag-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  color: var(--ink-muted);
+}
+
+.ny-tag-stamp-mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px dashed rgba(103, 88, 77, 0.45);
+  color: var(--ink-muted);
+}
+
+.ny-tag-card.is-solved {
+  background: #f7efe0;
+}
+
+.ny-tag-card.is-solved .ny-tag-stamp-mark {
+  border: 1.8px solid var(--crimson);
+  color: var(--crimson);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  transform: rotate(-10deg);
+  background: rgba(155, 38, 40, 0.06);
+}
+
+.ny-tag-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.ny-tag-sub {
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: var(--ink-muted);
+}
+
+.ny-tag-handnote {
+  margin-top: auto;
+  padding-top: 4px;
+  font-family: var(--font-hand);
+  font-size: 16px;
+  color: var(--pine-soft);
+}
+
+/* Modal Paper Sheet */
+.ny-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(29, 21, 16, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+  animation: ny-fade-in 0.18s ease;
+}
+
+@keyframes ny-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ny-sheet {
+  width: 100%;
+  max-width: 420px;
+  max-height: 91svh;
+  overflow-y: auto;
+  border-radius: 5px;
+  padding: 20px 18px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid #bfa98b;
+  box-shadow:
+    0 24px 52px rgba(20, 13, 8, 0.48),
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 0 6px rgba(180, 158, 126, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ny-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(103, 88, 77, 0.32);
+}
+
+.ny-sheet-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin-bottom: 3px;
+}
+
+.ny-sheet-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 1.08;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ny-close-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+}
+
+.ny-sheet-prompt {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.ny-reveal-banner {
+  border-radius: 4px;
+  padding: 12px 14px;
+  background: #f1e6d2;
+  border: 1.5px solid var(--crimson);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation: ny-pop-in 0.26s ease;
+}
+
+@keyframes ny-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ny-reveal-digit {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--crimson);
+  background: var(--paper);
+  color: var(--crimson);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transform: rotate(-6deg);
+}
+
+.ny-reveal-copy {
+  font-size: 14px;
+  line-height: 1.44;
+  color: var(--ink);
+}
+
+/* Clue 1: Gouache Frost Window */
+.ny-frost-frame {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 4px solid #ffffff;
+  outline: 1px solid #cbbba0;
+  background: #233340;
+  box-shadow: 0 6px 16px rgba(45, 31, 18, 0.16);
+  user-select: none;
+}
+
+.ny-frost-under {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ny-frost-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  transition: opacity 0.45s ease;
+}
+
+.ny-frost-canvas.is-cleared {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ny-frost-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.ny-meter-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: #e1d4be;
+  overflow: hidden;
+}
+
+.ny-meter-fill {
+  height: 100%;
+  background: var(--pine);
+  transition: width 0.16s ease;
+}
+
+.ny-riddle-box {
+  border-radius: 3px;
+  padding: 11px 13px;
+  background: var(--paper-warm);
+  border-left: 3px solid var(--crimson);
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.ny-count-pad {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.ny-count-btn {
+  min-height: 44px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid #c6b599;
+  box-shadow: 0 2px 0 #d5c5aa;
+  transition: transform 0.1s ease, background 0.14s ease;
+}
+
+.ny-count-btn:hover {
+  background: #f5ebd8;
+  border-color: var(--pine);
+}
+
+.ny-count-btn:active {
+  transform: translateY(1px);
+}
+
+.ny-count-btn.is-wrong {
+  background: #f7dfdf;
+  border-color: var(--crimson);
+  color: var(--crimson);
+}
+
+/* Clue 2: Matte Pine Wreath Garland */
+.ny-wreath-stage {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1 / 1;
+  margin: 2px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f2e8d4 55%, transparent 72%);
+}
+
+.ny-wreath-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ny-bulb-btn {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e9dec9;
+  border: 2px solid #8a7b66;
+  box-shadow: 0 3px 6px rgba(45, 31, 18, 0.2);
+  transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.ny-bulb-btn:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.ny-bulb-btn.is-lit {
+  background: radial-gradient(circle at 38% 34%, #fffdf0 0%, #f5c663 58%, #cf8b2c 100%);
+  border-color: #9f671e;
+  box-shadow: 0 0 18px rgba(226, 162, 62, 0.65);
+}
+
+.ny-bulb-core {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(103, 88, 77, 0.28);
+}
+
+.ny-bulb-btn.is-lit .ny-bulb-core {
+  background: #fffef6;
+  box-shadow: 0 0 8px #fff5cf;
+}
+
+.ny-wreath-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums;
+  font-size: 62px;
+  font-weight: 600;
+  line-height: 1;
+  color: transparent;
+  transform: scale(0.84);
+  transition: color 0.35s ease, transform 0.35s ease;
+}
+
+.ny-wreath-center.is-lit {
+  color: var(--crimson);
+  transform: scale(1);
+}
+
+/* Clue 3: Linocut Rubber-Stamp Memory (12 cards, 6 pairs) */
+.ny-memory-grid {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 336px;
+  margin: 0 auto;
+}
+
+.ny-mem-card {
+  position: relative;
+  aspect-ratio: 1 / 1.12;
+  padding: 0;
+  perspective: 680px;
+}
+
+.ny-mem-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.34s cubic-bezier(0.22, 0.88, 0.32, 1);
+}
+
+.ny-mem-card.is-open .ny-mem-inner {
+  transform: rotateY(180deg);
+}
+
+.ny-mem-back,
+.ny-mem-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  backface-visibility: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.ny-mem-back {
+  background: var(--pine);
+  border: 1.5px solid #13251d;
+  color: #e9d9bd;
+  box-shadow:
+    0 3px 8px rgba(45, 31, 18, 0.2),
+    inset 0 0 0 3px var(--pine),
+    inset 0 0 0 4px rgba(233, 217, 189, 0.32);
+}
+
+.ny-mem-front {
+  transform: rotateY(180deg);
+  background: #fdf9f0;
+  border: 1.5px solid #c5b293;
+  padding: 7px;
+  box-shadow: 0 3px 8px rgba(45, 31, 18, 0.14);
+}
+
+.ny-mem-front svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ny-mem-card.is-matched .ny-mem-front {
+  border-color: var(--crimson);
+  background: #fffcf5;
+}
+
+/* Clue 4: Gouache 3x3 Postcard Swap Puzzle */
+.ny-puzzle-grid {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  width: 100%;
+  max-width: 316px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #cbbba0;
+  box-shadow: 0 6px 16px rgba(45, 31, 18, 0.15);
+  transition: gap 0.35s ease, padding 0.35s ease;
+}
+
+.ny-puzzle-grid.is-solved {
+  gap: 0;
+  padding: 4px;
+  border-color: var(--crimson);
+}
+
+.ny-tile-btn {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(103, 88, 77, 0.24);
+  background-color: #d7c7ad;
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+  transition: transform 0.15s ease, box-shadow 0.16s ease, border-color 0.2s ease;
+}
+
+.ny-tile-btn.is-picked {
+  transform: scale(0.93);
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 2.5px var(--crimson);
+  z-index: 2;
+}
+
+.ny-tile-btn.is-hinted {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 2.5px var(--pine);
+}
+
+.ny-puzzle-grid.is-solved .ny-tile-btn {
+  border-radius: 0;
+  border-color: transparent;
+  transform: none;
+  box-shadow: none;
+}
+
+.ny-clue-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ny-star-status {
+  min-height: 20px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  text-align: left;
+}
+
+.ny-hint-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--crimson);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 6px 4px;
+}
+
+/* Matte Paper-Punch Confetti */
+.ny-confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  overflow: hidden;
+}
+
+.ny-confetti-piece {
+  position: absolute;
+  top: -16px;
+  border-radius: 2px;
+  animation: ny-confetti-fall cubic-bezier(0.22, 0.65, 0.38, 0.98) forwards;
+}
+
+@keyframes ny-confetti-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.96;
+  }
+  82% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(var(--conf-x, 30px), 104svh, 0) rotate(var(--conf-rot, 420deg));
+    opacity: 0;
+  }
+}
+
+/* Unfolded Cotton-Paper Holiday Letter */
+.ny-letter-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: ny-letter-rise 0.5s ease;
+}
+
+@keyframes ny-letter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ny-letter-card {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  padding: 34px 22px 26px;
+  background: #fcf7ec;
+  color: var(--ink);
+  border: 1px solid #c5b397;
+  box-shadow:
+    0 18px 36px rgba(45, 31, 18, 0.2),
+    0 2px 5px rgba(45, 31, 18, 0.12);
+  overflow: hidden;
+}
+
+.ny-letter-card::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(155, 38, 40, 0.24);
+  pointer-events: none;
+}
+
+.ny-postmark {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(155, 38, 40, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(11deg);
+  color: rgba(155, 38, 40, 0.65);
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+.ny-postmark span {
+  font-size: 8.5px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.ny-postmark strong {
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.ny-wax-seal {
+  width: 54px;
+  height: 54px;
+  margin: -6px auto 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #be383b 0%, #962225 65%, #711618 100%);
+  box-shadow:
+    0 5px 12px rgba(82, 18, 20, 0.3),
+    inset 0 2px 3px rgba(255, 224, 218, 0.35);
+  display: grid;
+  place-items: center;
+  color: #faf0df;
+}
+
+.ny-letter-year {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.ny-letter-card h1 {
+  margin: 0 0 18px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--crimson-dark);
+}
+
+.ny-letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.66;
+  color: var(--ink);
+}
+
+.ny-letter-body p {
+  margin: 0;
+}
+
+.ny-guarantees {
+  margin-top: 18px;
+  padding: 14px 15px;
+  border-radius: 3px;
+  background: #f4ebd8;
+  border: 1px dashed rgba(114, 92, 68, 0.52);
+}
+
+.ny-guarantees-title {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin-bottom: 10px;
+}
+
+.ny-guarantees-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.46;
+  color: var(--ink);
+}
+
+.ny-guarantees-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.ny-guarantees-check {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: var(--paper);
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.ny-letter-divider {
+  width: 72px;
+  height: 1px;
+  margin: 22px auto 12px;
+  background: rgba(114, 92, 68, 0.45);
+}
+
+.ny-letter-sign {
+  text-align: right;
+  font-family: var(--font-hand);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--crimson);
+  transform: rotate(-1.2deg);
+}
+
+.ny-letter-ps {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(114, 92, 68, 0.34);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.ny-letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ny-replay-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding: 9px 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(90, 70, 52, 0.45);
+  background: rgba(250, 244, 232, 0.72);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ny-replay-btn:hover {
+  background: var(--paper);
+  border-color: var(--crimson);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-snowflake,
+  .ny-snowdot,
+  .ny-vintage-bulb,
+  .ny-confetti-piece,
+  .ny-parcel-box,
+  .ny-reveal-banner,
+  .ny-letter-wrap,
+  .ny-mem-inner {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .ny-shell {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .ny-dials {
+    gap: 6px;
+    padding: 10px 8px;
+  }
+  .ny-dial-window {
+    height: 52px;
+  }
+  .ny-dial-digit {
+    font-size: 28px;
+  }
+  .ny-letter-card {
+    padding: 30px 16px 22px;
+  }
+}
